@@ -1,16 +1,27 @@
-# React + Vite
+Project Analysis: DevSphere – The Student Growth Ecosystem
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Architecture & Stack
 
-Currently, two official plugins are available:
+Built with React 19 (react, react-dom) and React Router v7 (react-router-dom) on Vite 8 (package.json, vite.config.js).
+Styled with Tailwind CSS v4 (@tailwindcss/vite) and Lucide React icons.
+Uses Oxlint (npm run lint) for linting.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Backend & Data
 
-## React Compiler
+Firebase (src/firebase.js) provides Authentication (getAuth), Cloud Firestore (getFirestore), and Analytics (getAnalytics).
+State Management is handled via React Context in src/context/AuthContext.jsx (user auth and role for admin gating) and src/context/AppContext.jsx.
+Utilities: src/utils/judge0.js for code execution and src/utils/notesDb.js for notes persistence.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Routing & Pages (src/App.jsx)
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Auth: /signin and /signup (AuthPage).
+Core Workspace (wrapped in Layout):
+/ — Dashboard
+/study — StudySphere
+/skillbridge — SkillBridge
+/codearena — CodeArena (with @monaco-editor/react and src/data/problemsLibrary.js)
+/growth — GrowthEngine (with recharts visualizations)
+/projects — ProjectHub
+/achievements — Achievements
+/profile & /settings — Profile & Settings (with src/data/themes.js and BrightnessMenu.jsx)
+/admin — AdminDashboard (protected by AdminRoute checking role === 'admin').
