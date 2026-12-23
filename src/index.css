@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--ds-bg, #111827);
+    color: var(--ds-text, #F8FAFC);
+  }
+}
+
+/* Global theme inheritance for dark & blue themes across all content pages */
+[data-theme="dark"] .bg-white,
+[data-theme="blue"] .bg-white {
+  background-color: var(--ds-surface) !important;
+  color: var(--ds-text) !important;
+}
+
+[data-theme="dark"] .bg-slate-50,
+[data-theme="blue"] .bg-slate-50,
+[data-theme="dark"] .bg-slate-100,
+[data-theme="blue"] .bg-slate-100 {
+  background-color: var(--ds-surface-alt) !important;
+  color: var(--ds-text) !important;
+}
+
+[data-theme="dark"] .border-slate-200,
+[data-theme="blue"] .border-slate-200,
+[data-theme="dark"] .border-slate-100,
+[data-theme="blue"] .border-slate-100 {
+  border-color: var(--ds-border) !important;
+}
+
+[data-theme="dark"] .text-slate-900,
+[data-theme="blue"] .text-slate-900,
+[data-theme="dark"] .text-slate-800,
+[data-theme="blue"] .text-slate-800,
+[data-theme="dark"] .text-slate-700,
+[data-theme="blue"] .text-slate-700 {
+  color: var(--ds-text) !important;
+}
+
+[data-theme="dark"] .text-slate-600,
+[data-theme="blue"] .text-slate-600,
+[data-theme="dark"] .text-slate-500,
+[data-theme="blue"] .text-slate-500,
+[data-theme="dark"] .text-slate-400,
+[data-theme="blue"] .text-slate-400 {
+  color: var(--ds-text-muted) !important;
+}
+
+[data-theme="dark"] input,
+[data-theme="blue"] input,
+[data-theme="dark"] select,
+[data-theme="blue"] select,
+[data-theme="dark"] textarea,
+[data-theme="blue"] textarea {
+  background-color: var(--ds-surface-alt) !important;
+  color: var(--ds-text) !important;
+  border-color: var(--ds-border) !important;
+}
