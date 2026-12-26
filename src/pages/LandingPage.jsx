@@ -14,6 +14,8 @@ import {
 import { useAuth } from '../context/AuthContext';
 import Logo from '../components/Logo';
 import BrightnessMenu from '../components/BrightnessMenu';
+import Landing3DBackground from '../components/landing/Landing3DBackground';
+import LandingChatbot from '../components/landing/LandingChatbot';
 
 const FEATURES = [
   {
@@ -75,9 +77,11 @@ export default function LandingPage() {
 
   return (
     <div
-      className="min-h-screen flex flex-col transition-colors duration-200"
+      className="min-h-screen flex flex-col relative overflow-x-hidden transition-colors duration-200"
       style={{ backgroundColor: 'var(--ds-bg)', color: 'var(--ds-text)' }}
     >
+      <Landing3DBackground />
+
       {/* Top Bar */}
       <header
         className="sticky top-0 z-30 h-16 px-4 sm:px-8 flex items-center justify-between border-b backdrop-blur"
@@ -106,7 +110,7 @@ export default function LandingPage() {
       </header>
 
       {/* Hero Section */}
-      <section className="w-full px-4 sm:px-8 lg:px-16 py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <section className="relative z-10 w-full px-4 sm:px-8 lg:px-16 py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         <div className="lg:col-span-7 space-y-6">
           <div
             className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border"
@@ -287,7 +291,7 @@ export default function LandingPage() {
 
       {/* Footer */}
       <footer
-        className="mt-auto px-4 sm:px-8 lg:px-16 py-6 border-t flex flex-col sm:flex-row items-center justify-between gap-4 text-xs"
+        className="relative z-10 mt-auto px-4 sm:px-8 lg:px-16 py-6 border-t flex flex-col sm:flex-row items-center justify-between gap-4 text-xs"
         style={{
           backgroundColor: 'var(--ds-surface)',
           borderColor: 'var(--ds-border)',
@@ -300,6 +304,8 @@ export default function LandingPage() {
           <Link to="/signup" className="hover:underline">Create Account</Link>
         </div>
       </footer>
+
+      <LandingChatbot />
     </div>
   );
 }

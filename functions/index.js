@@ -75,6 +75,73 @@ export const codearenaAi = onRequest({ cors: true }, async (req, res) => {
   }
 });
 
+export const landingAi = onRequest({ cors: true }, async (req, res) => {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  const clientIp =
+    (req.headers['x-forwarded-for'] || '').toString().split(',')[0].trim() ||
+    req.ip ||
+    'unknown';
+  if (isRateLimited(`ip_${clientIp}`, 15)) {
+    return res.status(429).json({ error: 'Rate limit exceeded. Please wait a minute.' });
+  }
+
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    return res.status(503).json({
+      error: 'GEMINI_API_KEY is not configured on the backend server.',
+    });
+  }
+
+  const { mode, prompt, history } = req.body || {};
+  if (!prompt || typeof prompt !== 'string') {
+    return res.status(400).json({ error: 'Prompt is required.' });
+  }
+
+  const devSphereKnowledge = `DevSphere is a student productivity, learning, and developer growth ecosystem with these modules:
+- StudySphere: Subjects, tasks (+10 XP), deadline calendar, notes, file uploads, friends, and study groups.
+- SkillBridge: Complementary peer skill matching and connection requests.
+- CodeArena: Multi-file coding workspace with Monaco Editor, Python/C/C++/Java/JS, isolated Judge0/Wandbox execution, 420+ challenges, learning paths, daily challenges, submissions history, leaderboard, and separate Coding XP (CXP).
+- ProjectHub: Kanban & List project management, milestones (+50 XP), team invitations, file sharing, and AI Project Assistant.
+- AI Growth Engine: Personalized recommendations and study roadmaps.
+- Achievements: Badge gallery, levels, ranks, weekly/monthly leaderboards, and XP history.
+- My Profile: Full-screen student profile with academic info, skills, portfolio projects, and privacy controls.
+- Registration & Login: Sign up or sign in with Email/Password or Google on /signup and /signin, or try Demo Mode from the landing page.`;
+
+  const systemInstruction =
+    mode === 'guide'
+      ? `You are the DevSphere Website Guide AI. Answer clearly and accurately using this platform knowledge:\n${devSphereKnowledge}`
+      : `You are the DevSphere General AI Assistant. Help visitors with programming, technology, study concepts, and general questions clearly and concisely. You also know about DevSphere:\n${devSphereKnowledge}`;
+
+  const contents = Array.isArray(history)
+    ? history.slice(-6).map((m) => ({
+        role: m.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: String(m.text || '') }],
+      }))
+    : [{ role: 'user', parts: [{ text: prompt }] }];
+
+  try {
+    const geminiRes = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: systemInstruction }] },
+          contents,
+        }),
+      }
+    );
+    const data = await geminiRes.json();
+    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'No response generated.';
+    return res.json({ reply });
+  } catch {
+    return res.status(500).json({ error: 'Failed to reach AI provider.' });
+  }
+});
+
 export const githubOauth = onRequest({ cors: true }, async (req, res) => {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
