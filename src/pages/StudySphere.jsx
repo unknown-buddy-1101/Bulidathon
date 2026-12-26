@@ -417,14 +417,25 @@ export default function StudySphere() {
             <button
               key={id}
               onClick={() => switchTab(id)}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium transition cursor-pointer ${
+              title={label}
+              aria-label={label}
+              className={`group relative flex items-center justify-center p-2.5 rounded-lg text-sm font-medium transition cursor-pointer ${
                 activeTab === id
                   ? 'bg-[#6D5CE8] text-white'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               <Icon className="w-4 h-4" />
-              <span>{label}</span>
+              <span
+                className="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 z-50 whitespace-nowrap rounded-lg px-2 py-0.5 text-[11px] font-medium opacity-0 shadow-md transition-opacity group-hover:opacity-100 border"
+                style={{
+                  backgroundColor: 'var(--ds-surface)',
+                  color: 'var(--ds-text)',
+                  borderColor: 'var(--ds-border)',
+                }}
+              >
+                {label}
+              </span>
             </button>
           ))}
         </div>

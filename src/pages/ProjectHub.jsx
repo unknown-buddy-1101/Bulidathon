@@ -356,23 +356,45 @@ export default function ProjectHub() {
           >
             <button
               onClick={() => setViewMode('kanban')}
-              className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+              title="Kanban View"
+              aria-label="Kanban View"
+              className={`group relative flex items-center justify-center p-2 rounded-lg text-xs font-semibold cursor-pointer ${
                 viewMode === 'kanban' ? 'text-white' : ''
               }`}
               style={viewMode === 'kanban' ? { backgroundColor: 'var(--ds-primary)' } : undefined}
             >
-              <LayoutGrid className="w-3.5 h-3.5" />
-              Kanban
+              <LayoutGrid className="w-4 h-4" />
+              <span
+                className="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 z-50 whitespace-nowrap rounded-lg px-2 py-0.5 text-[11px] font-medium opacity-0 shadow-md transition-opacity group-hover:opacity-100 border"
+                style={{
+                  backgroundColor: 'var(--ds-surface)',
+                  color: 'var(--ds-text)',
+                  borderColor: 'var(--ds-border)',
+                }}
+              >
+                Kanban
+              </span>
             </button>
             <button
               onClick={() => setViewMode('list')}
-              className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+              title="List View"
+              aria-label="List View"
+              className={`group relative flex items-center justify-center p-2 rounded-lg text-xs font-semibold cursor-pointer ${
                 viewMode === 'list' ? 'text-white' : ''
               }`}
               style={viewMode === 'list' ? { backgroundColor: 'var(--ds-primary)' } : undefined}
             >
-              <List className="w-3.5 h-3.5" />
-              List
+              <List className="w-4 h-4" />
+              <span
+                className="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 z-50 whitespace-nowrap rounded-lg px-2 py-0.5 text-[11px] font-medium opacity-0 shadow-md transition-opacity group-hover:opacity-100 border"
+                style={{
+                  backgroundColor: 'var(--ds-surface)',
+                  color: 'var(--ds-text)',
+                  borderColor: 'var(--ds-border)',
+                }}
+              >
+                List
+              </span>
             </button>
           </div>
 
