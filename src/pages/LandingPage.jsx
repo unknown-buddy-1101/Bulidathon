@@ -15,7 +15,6 @@ import { useAuth } from '../context/AuthContext';
 import Logo from '../components/Logo';
 import BrightnessMenu from '../components/BrightnessMenu';
 import Landing3DBackground from '../components/landing/Landing3DBackground';
-import LandingChatbot from '../components/landing/LandingChatbot';
 
 const FEATURES = [
   {
@@ -304,8 +303,6 @@ export default function LandingPage() {
           <Link to="/signup" className="hover:underline">Create Account</Link>
         </div>
       </footer>
-
-      <LandingChatbot />
     </div>
   );
 }
