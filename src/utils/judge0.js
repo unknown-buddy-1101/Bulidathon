@@ -46,12 +46,13 @@ export async function fetchJudge0Languages() {
   return cachedLanguages;
 }
 
-export async function executeWithJudge0({ sourceCode, languageId, stdin = '' }) {
+export async function executeWithJudge0({ sourceCode, languageId, stdin = '', signal }) {
   const submitRes = await fetch(
     `${JUDGE0_BASE}/submissions?base64_encoded=false&wait=false`,
     {
       method: 'POST',
       headers: getHeaders(),
+      signal,
       body: JSON.stringify({
         source_code: sourceCode,
         language_id: languageId,
@@ -70,10 +71,13 @@ export async function executeWithJudge0({ sourceCode, languageId, stdin = '' }) 
 
   // Poll up to 20 times (every 1000ms)
   for (let i = 0; i < 20; i++) {
+    if (signal?.aborted) {
+      throw new DOMException('Execution stopped by user.', 'AbortError');
+    }
     await new Promise((r) => setTimeout(r, 1000));
     const pollRes = await fetch(
       `${JUDGE0_BASE}/submissions/${token}?base64_encoded=false`,
-      { headers: getHeaders() }
+      { headers: getHeaders(), signal }
     );
     if (!pollRes.ok) {
       throw new Error(`Polling failed (${pollRes.status})`);

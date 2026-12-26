@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect } from 'react';
-import { NavLink, Outlet, useLocation, Link, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { NavLink, Outlet, useLocation, Link } from 'react-router-dom';
 import {
   LayoutDashboard,
   BookOpen,
@@ -16,7 +16,7 @@ import {
   Star,
   LogIn,
   LogOut,
-  ChevronRight,
+  Shield,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
@@ -28,145 +28,30 @@ import BrightnessMenu from './BrightnessMenu';
 const DEMO_ALLOWED_PATHS = ['/', '/study', '/codearena', '/settings'];
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, submenu: [] },
-  {
-    to: '/study',
-    label: 'StudySphere',
-    icon: BookOpen,
-    submenu: [
-      { label: 'Tasks & Subjects', to: '/study?tab=tasks' },
-      { label: 'Study Calendar', to: '/study?tab=calendar' },
-      { label: 'Notes & Uploads', to: '/study?tab=notes' },
-      { label: 'Friends', to: '/study?tab=friends' },
-      { label: 'Study Groups', to: '/study?tab=groups' },
-    ],
-  },
-  {
-    to: '/skillbridge',
-    label: 'SkillBridge',
-    icon: Users,
-    submenu: [
-      { label: 'Discover Students', to: '/skillbridge' },
-    ],
-  },
-  {
-    to: '/codearena',
-    label: 'CodeArena',
-    icon: Code2,
-    submenu: [
-      { label: 'All Problems (420)', to: '/codearena' },
-    ],
-  },
-  {
-    to: '/growth',
-    label: 'AI Growth Engine',
-    icon: Sparkles,
-    submenu: [
-      { label: 'Recommendations & Roadmap', to: '/growth' },
-    ],
-  },
-  {
-    to: '/projects',
-    label: 'ProjectHub',
-    icon: FolderKanban,
-    submenu: [
-      { label: 'My Projects', to: '/projects' },
-    ],
-  },
-  {
-    to: '/achievements',
-    label: 'Achievements',
-    icon: Trophy,
-    submenu: [
-      { label: 'Badges & Leaderboard', to: '/achievements' },
-    ],
-  },
-  {
-    to: '/profile',
-    label: 'My Profile',
-    icon: User,
-    submenu: [
-      { label: 'Profile Overview', to: '/profile' },
-    ],
-  },
-  {
-    to: '/settings',
-    label: 'Settings',
-    icon: Settings,
-    submenu: [
-      { label: 'Themes & Preferences', to: '/settings' },
-    ],
-  },
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/study', label: 'StudySphere', icon: BookOpen },
+  { to: '/skillbridge', label: 'SkillBridge', icon: Users },
+  { to: '/codearena', label: 'CodeArena', icon: Code2 },
+  { to: '/growth', label: 'AI Growth Engine', icon: Sparkles },
+  { to: '/projects', label: 'ProjectHub', icon: FolderKanban },
+  { to: '/achievements', label: 'Achievements', icon: Trophy },
+  { to: '/profile', label: 'My Profile', icon: User },
+  { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
 export default function Layout() {
-  const { state, toggleDemoSession, updateSettings } = useApp();
-  const {
-    user,
-    loading,
-    demoMode,
-    setDemoMode,
-    signInWithEmail,
-    signUpWithEmail,
-    signInWithGoogle,
-    logout,
-  } = useAuth();
-
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [hoveredItem, setHoveredItem] = useState(null);
-  const [expandedMobile, setExpandedMobile] = useState(null);
-  const menuContainerRef = useRef(null);
-  const navigate = useNavigate();
-
-  const [authMode, setAuthMode] = useState('signin');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [fullName, setFullName] = useState('');
-  const [authError, setAuthError] = useState('');
-  const [authBusy, setAuthBusy] = useState(false);
+  const { state, toggleDemoSession } = useApp();
+  const { user, role, loading, demoMode, logout } = useAuth();
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
   const location = useLocation();
-  const currentNav = NAV_ITEMS.find((item) => item.to === location.pathname) || NAV_ITEMS[0];
-
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (menuContainerRef.current && !menuContainerRef.current.contains(e.target)) {
-        setMenuOpen(false);
-        setHoveredItem(null);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  const handleAuthSubmit = async (e) => {
-    e.preventDefault();
-    setAuthError('');
-    setAuthBusy(true);
-    try {
-      if (authMode === 'signup') {
-        await signUpWithEmail(email.trim(), password, fullName.trim());
-      } else {
-        await signInWithEmail(email.trim(), password);
-      }
-    } catch (err) {
-      setAuthError(err.message || 'Authentication failed.');
-    } finally {
-      setAuthBusy(false);
-    }
-  };
-
-  const handleGoogleSignIn = async () => {
-    setAuthError('');
-    setAuthBusy(true);
-    try {
-      await signInWithGoogle();
-    } catch (err) {
-      setAuthError(err.message || 'Google Sign-In failed.');
-    } finally {
-      setAuthBusy(false);
-    }
-  };
+  const visibleItems = NAV_ITEMS.filter(
+    (item) => !demoMode || user || DEMO_ALLOWED_PATHS.includes(item.to)
+  );
+  const currentNav =
+    NAV_ITEMS.find((item) =>
+      item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)
+    ) || NAV_ITEMS[0];
 
   if (loading) {
     return (
@@ -214,206 +99,243 @@ export default function Layout() {
 
   return (
     <div
-      className="min-h-screen flex flex-col w-full transition-colors duration-200"
+      className="min-h-screen flex w-full transition-colors duration-200"
       style={{ backgroundColor: 'var(--ds-bg)', color: 'var(--ds-text)' }}
     >
-      {/* Top Navigation */}
-      <header
-        className="sticky top-0 z-30 h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between border-b backdrop-blur w-full"
+      {/* Desktop Compact Icon-Only Sidebar */}
+      <aside
+        className="hidden md:flex flex-col items-center w-16 shrink-0 border-r sticky top-0 h-screen py-3 z-40"
         style={{
-          backgroundColor: 'var(--ds-surface)',
-          borderColor: 'var(--ds-border)',
-          color: 'var(--ds-text)',
+          backgroundColor: 'var(--ds-sidebar-bg)',
+          borderColor: 'var(--ds-sidebar-border)',
+          color: 'var(--ds-sidebar-text)',
         }}
       >
-        <div className="flex items-center gap-3" ref={menuContainerRef}>
-          {/* Hamburger Button */}
-          <button
-            onClick={() => setMenuOpen((o) => !o)}
-            className="p-2 rounded-xl border transition cursor-pointer hover:opacity-80"
-            style={{ borderColor: 'var(--ds-border)' }}
-            aria-label="Toggle navigation menu"
+        <Link to="/" className="mb-4 p-1.5 rounded-xl hover:opacity-90 transition" title="DevSphere">
+          <div
+            className="w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold text-sm shadow-md"
+            style={{
+              background: 'linear-gradient(135deg, var(--ds-primary), var(--ds-secondary))',
+            }}
           >
-            {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+            DS
+          </div>
+        </Link>
 
-          <Link to="/" className="flex items-center" title="DevSphere Home">
-            <Logo />
-          </Link>
-
-          <span className="opacity-30 hidden sm:inline">/</span>
-          <h1 className="text-sm sm:text-base font-semibold tracking-tight">
-            {currentNav.label}
-          </h1>
-
-          {/* Floating Hamburger Menu + Hover Submenu */}
-          {menuOpen && (
-            <div
-              className="fixed top-16 left-4 sm:left-6 z-50 flex items-start"
-              onMouseLeave={() => setHoveredItem(null)}
+        <nav className="flex-1 flex flex-col items-center gap-1.5 w-full px-2">
+          {visibleItems.map(({ to, label, icon: Icon, end }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              aria-label={label}
+              className="group relative w-10 h-10 rounded-xl flex items-center justify-center transition-all"
+              style={({ isActive }) =>
+                isActive
+                  ? {
+                      backgroundColor: 'var(--ds-primary)',
+                      color: '#FFFFFF',
+                      boxShadow: '0 4px 14px rgba(109, 92, 232, 0.35)',
+                    }
+                  : { color: 'var(--ds-sidebar-muted)' }
+              }
             >
-              <div
-                className="w-64 rounded-2xl border shadow-2xl p-2 space-y-1"
+              <Icon className="w-4.5 h-4.5" />
+              <span
+                className="pointer-events-none absolute left-13 z-50 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium opacity-0 shadow-lg transition-opacity group-hover:opacity-100 border"
                 style={{
-                  backgroundColor: 'var(--ds-sidebar-bg)',
-                  borderColor: 'var(--ds-sidebar-border)',
-                  color: 'var(--ds-sidebar-text)',
+                  backgroundColor: 'var(--ds-surface)',
+                  color: 'var(--ds-text)',
+                  borderColor: 'var(--ds-border)',
                 }}
               >
-                {NAV_ITEMS.filter(
-                  (item) => !demoMode || user || DEMO_ALLOWED_PATHS.includes(item.to)
-                ).map((item) => {
-                  const Icon = item.icon;
-                  const hasSub = item.submenu && item.submenu.length > 0;
-                  return (
-                    <div
-                      key={item.to}
-                      onMouseEnter={() => setHoveredItem(item.to)}
-                      className="relative"
-                    >
-                      <div className="flex items-center justify-between">
-                        <NavLink
-                          to={item.to}
-                          end={item.to === '/'}
-                          onClick={() => {
-                            setMenuOpen(false);
-                            setHoveredItem(null);
-                          }}
-                          style={({ isActive }) =>
-                            isActive
-                              ? { backgroundColor: 'var(--ds-primary)', color: '#FFFFFF' }
-                              : { color: 'var(--ds-sidebar-muted)' }
-                          }
-                          className="flex-1 flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition hover:opacity-90"
-                        >
-                          <Icon className="w-4 h-4 shrink-0" />
-                          <span>{item.label}</span>
-                        </NavLink>
-                        {hasSub && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setExpandedMobile(expandedMobile === item.to ? null : item.to)
-                            }
-                            className="p-2 md:hidden opacity-75"
-                            aria-label="Expand submenu"
-                          >
-                            <ChevronRight
-                              className={`w-4 h-4 transition-transform ${
-                                expandedMobile === item.to ? 'rotate-90' : ''
-                              }`}
-                            />
-                          </button>
-                        )}
-                      </div>
+                {label}
+              </span>
+            </NavLink>
+          ))}
 
-                      {/* Mobile inline submenu */}
-                      {hasSub && expandedMobile === item.to && (
-                        <div className="pl-9 pr-2 py-1 space-y-1 md:hidden">
-                          {item.submenu.map((sub) => (
-                            <button
-                              key={sub.to}
-                              type="button"
-                              onClick={() => {
-                                navigate(sub.to);
-                                setMenuOpen(false);
-                              }}
-                              className="block w-full text-left text-xs py-1.5 px-2 rounded-lg opacity-80 hover:opacity-100"
-                            >
-                              {sub.label}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-
-                <div
-                  className="pt-2 mt-2 border-t px-2 pb-1"
-                  style={{ borderColor: 'var(--ds-sidebar-border)' }}
-                >
-                  <button
-                    onClick={logout}
-                    className="w-full py-2 px-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-medium flex items-center justify-center gap-1.5 transition cursor-pointer"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                    <span>{user ? 'Sign Out' : 'Exit Demo'}</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Desktop Hover Submenu Panel */}
-              {hoveredItem &&
-                NAV_ITEMS.find((i) => i.to === hoveredItem)?.submenu?.length > 0 && (
-                  <div
-                    className="hidden md:block ml-2 w-56 rounded-2xl border shadow-2xl p-2 space-y-1"
-                    style={{
-                      backgroundColor: 'var(--ds-sidebar-bg)',
-                      borderColor: 'var(--ds-sidebar-border)',
-                      color: 'var(--ds-sidebar-text)',
-                    }}
-                  >
-                    <p className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider opacity-60">
-                      {NAV_ITEMS.find((i) => i.to === hoveredItem)?.label}
-                    </p>
-                    {NAV_ITEMS.find((i) => i.to === hoveredItem)?.submenu.map((sub) => (
-                      <button
-                        key={sub.to}
-                        type="button"
-                        onClick={() => {
-                          navigate(sub.to);
-                          setMenuOpen(false);
-                          setHoveredItem(null);
-                        }}
-                        className="w-full text-left px-3 py-2 rounded-xl text-xs font-medium hover:bg-white/10 transition cursor-pointer"
-                      >
-                        {sub.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-            </div>
+          {role === 'admin' && (
+            <NavLink
+              to="/admin"
+              aria-label="Admin"
+              className="group relative w-10 h-10 rounded-xl flex items-center justify-center transition-all"
+              style={({ isActive }) =>
+                isActive
+                  ? { backgroundColor: 'var(--ds-primary)', color: '#FFFFFF' }
+                  : { color: 'var(--ds-sidebar-muted)' }
+              }
+            >
+              <Shield className="w-4.5 h-4.5" />
+              <span
+                className="pointer-events-none absolute left-13 z-50 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium opacity-0 shadow-lg transition-opacity group-hover:opacity-100 border"
+                style={{
+                  backgroundColor: 'var(--ds-surface)',
+                  color: 'var(--ds-text)',
+                  borderColor: 'var(--ds-border)',
+                }}
+              >
+                Admin
+              </span>
+            </NavLink>
           )}
-        </div>
+        </nav>
 
-        {/* Right Controls */}
-        <div className="flex items-center gap-2.5 sm:gap-3">
-          <BrightnessMenu />
-
-          <div
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border"
-            style={{ borderColor: 'var(--ds-border)', color: 'var(--ds-primary)' }}
-            title={`XP: ${state.xp} earned`}
+        <button
+          onClick={logout}
+          title={user ? 'Sign Out' : 'Exit Demo'}
+          aria-label={user ? 'Sign Out' : 'Exit Demo'}
+          className="group relative w-10 h-10 rounded-xl flex items-center justify-center text-rose-400 hover:bg-rose-500/15 transition cursor-pointer mt-2"
+        >
+          <LogOut className="w-4.5 h-4.5" />
+          <span
+            className="pointer-events-none absolute left-13 z-50 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium opacity-0 shadow-lg transition-opacity group-hover:opacity-100 border"
+            style={{
+              backgroundColor: 'var(--ds-surface)',
+              color: 'var(--ds-text)',
+              borderColor: 'var(--ds-border)',
+            }}
           >
-            <Star className="w-3.5 h-3.5 fill-current" />
-            <span>{state.xp} XP</span>
+            {user ? 'Sign Out' : 'Exit Demo'}
+          </span>
+        </button>
+      </aside>
+
+      {/* Mobile Slide-Out Drawer */}
+      {mobileDrawerOpen && (
+        <div className="fixed inset-0 z-50 md:hidden flex">
+          <div
+            className="fixed inset-0 bg-black/50 backdrop-blur-xs"
+            onClick={() => setMobileDrawerOpen(false)}
+          />
+          <aside
+            className="relative z-10 w-64 max-w-[80vw] h-full flex flex-col border-r shadow-2xl p-3"
+            style={{
+              backgroundColor: 'var(--ds-sidebar-bg)',
+              borderColor: 'var(--ds-sidebar-border)',
+              color: 'var(--ds-sidebar-text)',
+            }}
+          >
+            <div className="flex items-center justify-between pb-3 mb-3 border-b" style={{ borderColor: 'var(--ds-sidebar-border)' }}>
+              <Logo />
+              <button
+                onClick={() => setMobileDrawerOpen(false)}
+                className="p-1.5 rounded-lg hover:opacity-80 cursor-pointer"
+                aria-label="Close menu"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <nav className="flex-1 space-y-1 overflow-y-auto">
+              {visibleItems.map(({ to, label, icon: Icon, end }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={end}
+                  onClick={() => setMobileDrawerOpen(false)}
+                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition"
+                  style={({ isActive }) =>
+                    isActive
+                      ? { backgroundColor: 'var(--ds-primary)', color: '#FFFFFF' }
+                      : { color: 'var(--ds-sidebar-muted)' }
+                  }
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span>{label}</span>
+                </NavLink>
+              ))}
+            </nav>
+
+            <button
+              onClick={logout}
+              className="mt-3 w-full py-2.5 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>{user ? 'Sign Out' : 'Exit Demo'}</span>
+            </button>
+          </aside>
+        </div>
+      )}
+
+      {/* Main Column */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Top Header */}
+        <header
+          className="sticky top-0 z-30 h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between border-b backdrop-blur-md w-full"
+          style={{
+            backgroundColor: 'var(--ds-surface)',
+            borderColor: 'var(--ds-border)',
+            color: 'var(--ds-text)',
+          }}
+        >
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setMobileDrawerOpen(true)}
+              className="md:hidden p-2 rounded-xl border transition cursor-pointer hover:opacity-80"
+              style={{ borderColor: 'var(--ds-border)' }}
+              aria-label="Open navigation drawer"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+
+            <Link to="/" className="flex items-center md:hidden" title="DevSphere Home">
+              <Logo />
+            </Link>
+            <div className="hidden md:flex items-center gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider opacity-60">
+                DevSphere
+              </span>
+              <span className="opacity-30">/</span>
+            </div>
+            <h1 className="text-sm sm:text-base font-semibold tracking-tight">
+              {currentNav.label}
+            </h1>
           </div>
 
-          <div
-            className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border text-amber-500"
-            style={{ borderColor: 'var(--ds-border)' }}
-            title={`${state.streak}-day streak`}
-          >
-            <Flame className="w-3.5 h-3.5" />
-            <span>{state.streak}d</span>
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <BrightnessMenu />
+
+            <div
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border"
+              style={{ borderColor: 'var(--ds-border)', color: 'var(--ds-primary)' }}
+              title={`XP: ${state.xp} earned`}
+            >
+              <Star className="w-3.5 h-3.5 fill-current" />
+              <span>{state.xp} XP</span>
+            </div>
+
+            <div
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border text-amber-500"
+              style={{ borderColor: 'var(--ds-border)' }}
+              title={`${state.streak}-day streak`}
+            >
+              <Flame className="w-3.5 h-3.5" />
+              <span>{state.streak}d</span>
+            </div>
+
+            <Link
+              to="/profile"
+              className="w-9 h-9 rounded-full text-white font-semibold text-xs flex items-center justify-center shadow-sm hover:opacity-90 transition overflow-hidden"
+              style={{ backgroundColor: 'var(--ds-primary)' }}
+              title={state.profile.name}
+            >
+              {state.profile.photoURL ? (
+                <img
+                  src={state.profile.photoURL}
+                  alt={state.profile.name}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                state.profile.avatar
+              )}
+            </Link>
           </div>
+        </header>
 
-          <Link
-            to="/profile"
-            className="w-9 h-9 rounded-full text-white font-semibold text-xs flex items-center justify-center shadow-sm hover:opacity-90 transition"
-            style={{ backgroundColor: 'var(--ds-primary)' }}
-            title={state.profile.name}
-          >
-            {state.profile.avatar}
-          </Link>
-        </div>
-      </header>
-
-      {/* Full-Width Page Content */}
-      <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6">
-        <Outlet />
-      </main>
+        <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6">
+          <Outlet />
+        </main>
+      </div>
 
       <Chatbot />
     </div>

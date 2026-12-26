@@ -1,0 +1,95 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userRole() {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role
+        : 'student';
+    }
+
+    function isAdmin() {
+      return userRole() == 'admin';
+    }
+
+    function isChallengeMod() {
+      return userRole() in ['admin', 'challenge_moderator'];
+    }
+
+    function isCommunityMod() {
+      return userRole() in ['admin', 'community_moderator'];
+    }
+
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if isSignedIn() && request.auth.uid == uid && request.resource.data.role == 'student';
+      allow update: if isAdmin() || (isSignedIn() && request.auth.uid == uid && request.resource.data.role == resource.data.role);
+    }
+
+    match /codearena_profiles/{uid} {
+      allow read: if (resource.data.isPublic == true) || (isSignedIn() && request.auth.uid == uid) || isAdmin();
+      allow write: if isSignedIn() && request.auth.uid == uid;
+    }
+
+    match /codearena_submissions/{subId} {
+      allow read: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Prevent duplicate Coding XP rewards by requiring create-only deterministic transaction IDs
+    match /codearena_xp_transactions/{txId} {
+      allow read: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid
+        && !exists(/databases/$(database)/documents/codearena_xp_transactions/$(txId));
+      allow update, delete: if false;
+    }
+
+    match /codearena_projects/{projId} {
+      allow read: if (resource.data.isPrivate == false)
+        || (isSignedIn() && request.auth.uid in resource.data.memberIds);
+      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if isSignedIn() && (request.auth.uid == resource.data.ownerId || request.auth.uid in resource.data.memberIds);
+      allow delete: if isSignedIn() && request.auth.uid == resource.data.ownerId;
+    }
+
+    match /codearena_community_challenges/{cid} {
+      allow read: if (resource.data.status == 'approved')
+        || (isSignedIn() && resource.data.authorId == request.auth.uid)
+        || isChallengeMod();
+      allow create: if isSignedIn()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.status == 'pending_review';
+      allow update: if isChallengeMod();
+      allow delete: if isAdmin();
+    }
+
+    match /codearena_community_posts/{postId} {
+      allow read: if true;
+      allow create: if isSignedIn() && request.resource.data.uid == request.auth.uid;
+      allow update: if isSignedIn();
+      allow delete: if isCommunityMod() || (isSignedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    match /codearena_notifications/{nid} {
+      allow read, update, delete: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.uid == request.auth.uid;
+    }
+
+    match /codearena_certificates/{certId} {
+      allow read: if true;
+      allow create: if isSignedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /codearena_audit_logs/{logId} {
+      allow read: if isChallengeMod() || isCommunityMod();
+      allow create: if isChallengeMod() || isCommunityMod();
+      allow update, delete: if false;
+    }
+  }
+}

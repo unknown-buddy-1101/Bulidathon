@@ -5,7 +5,22 @@ import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
 import StudySphere from './pages/StudySphere';
 import SkillBridge from './pages/SkillBridge';
-import CodeArena from './pages/CodeArena';
+import CodeArenaShell from './pages/codearena/CodeArenaShell';
+import CodeArenaOverview from './pages/codearena/CodeArenaOverview';
+import CodeArenaWorkspace from './pages/codearena/CodeArenaWorkspace';
+import CodeArenaChallenges from './pages/codearena/CodeArenaChallenges';
+import CodeArenaSubmissions from './pages/codearena/CodeArenaSubmissions';
+import CodeArenaPaths from './pages/codearena/CodeArenaPaths';
+import CodeArenaDaily from './pages/codearena/CodeArenaDaily';
+import CodeArenaProjects from './pages/codearena/CodeArenaProjects';
+import CodeArenaCommunity from './pages/codearena/CodeArenaCommunity';
+import CodeArenaAnalytics from './pages/codearena/CodeArenaAnalytics';
+import CodeArenaLeaderboard from './pages/codearena/CodeArenaLeaderboard';
+import CodeArenaAI from './pages/codearena/CodeArenaAI';
+import CodeArenaProfile from './pages/codearena/CodeArenaProfile';
+import CodeArenaCertificates from './pages/codearena/CodeArenaCertificates';
+import CodeArenaNotifications from './pages/codearena/CodeArenaNotifications';
+import CodeArenaAdmin from './pages/codearena/CodeArenaAdmin';
 import GrowthEngine from './pages/GrowthEngine';
 import ProjectHub from './pages/ProjectHub';
 import Achievements from './pages/Achievements';
@@ -35,7 +50,23 @@ export default function App() {
               <Route index element={<Dashboard />} />
               <Route path="study" element={<StudySphere />} />
               <Route path="skillbridge" element={<SkillBridge />} />
-              <Route path="codearena" element={<CodeArena />} />
+              <Route path="codearena" element={<CodeArenaShell />}>
+                <Route index element={<CodeArenaOverview />} />
+                <Route path="editor" element={<CodeArenaWorkspace />} />
+                <Route path="challenges" element={<CodeArenaChallenges />} />
+                <Route path="submissions" element={<CodeArenaSubmissions />} />
+                <Route path="paths" element={<CodeArenaPaths />} />
+                <Route path="daily" element={<CodeArenaDaily />} />
+                <Route path="projects" element={<CodeArenaProjects />} />
+                <Route path="community" element={<CodeArenaCommunity />} />
+                <Route path="analytics" element={<CodeArenaAnalytics />} />
+                <Route path="leaderboard" element={<CodeArenaLeaderboard />} />
+                <Route path="ai" element={<CodeArenaAI />} />
+                <Route path="profile" element={<CodeArenaProfile />} />
+                <Route path="certificates" element={<CodeArenaCertificates />} />
+                <Route path="notifications" element={<CodeArenaNotifications />} />
+                <Route path="admin" element={<CodeArenaAdmin />} />
+              </Route>
               <Route path="growth" element={<GrowthEngine />} />
               <Route path="projects" element={<ProjectHub />} />
               <Route path="achievements" element={<Achievements />} />

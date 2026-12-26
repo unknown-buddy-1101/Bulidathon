@@ -10,6 +10,7 @@ import {
   FolderKanban,
   ArrowRight,
   Clock,
+  User,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -21,13 +22,28 @@ import {
 } from 'recharts';
 import { useApp } from '../context/AppContext';
 
+function getDevSphereLevel(xp) {
+  const level = Math.floor(xp / 100) + 1;
+  const currentMin = (level - 1) * 100;
+  const nextMin = level * 100;
+  const pct = Math.min(100, Math.round(((xp - currentMin) / 100) * 100));
+  return { level, nextMin, pct };
+}
+
 export default function Dashboard() {
   const { state, derived } = useApp();
+  const levelInfo = getDevSphereLevel(state.xp || 0);
+  const completedProjectsCount = state.projects.filter((p) => p.status === 'Completed').length;
+  const studyPct =
+    derived.totalTasksCount > 0
+      ? Math.round((derived.completedTasksCount / derived.totalTasksCount) * 100)
+      : 0;
 
   const stats = [
     {
       label: 'Total XP',
       value: state.xp,
+      sub: `Level ${levelInfo.level} · ${levelInfo.pct}% to Lvl ${levelInfo.level + 1}`,
       icon: Zap,
       accent: 'text-[#34D399]',
       bg: 'bg-[#34D399]/10',
@@ -35,30 +51,34 @@ export default function Dashboard() {
     {
       label: 'Growth Score',
       value: `${derived.growthScore}%`,
+      sub: `${state.streak}d active streak`,
       icon: TrendingUp,
       accent: 'text-[#6D5CE8]',
       bg: 'bg-[#6D5CE8]/15',
     },
     {
-      label: 'Study Tasks Done',
+      label: 'Study Progress',
       value: `${derived.completedTasksCount}/${derived.totalTasksCount}`,
+      sub: `${studyPct}% tasks completed`,
       icon: BookOpen,
       accent: 'text-[#3B82F6]',
       bg: 'bg-[#3B82F6]/15',
     },
     {
-      label: 'Problems Solved',
-      value: derived.solvedCount,
-      icon: Code2,
+      label: 'Projects & Milestones',
+      value: `${state.projects.length}`,
+      sub: `${completedProjectsCount} completed · ${derived.completedMilestones} milestones`,
+      icon: FolderKanban,
       accent: 'text-amber-400',
       bg: 'bg-amber-400/15',
     },
     {
-      label: 'SkillBridge Peers',
-      value: derived.connectedCount,
-      icon: Users,
-      accent: 'text-pink-400',
-      bg: 'bg-pink-400/15',
+      label: 'Coding & Peers',
+      value: `${derived.solvedCount}`,
+      sub: `Solved · ${derived.connectedCount} SkillBridge peers`,
+      icon: Code2,
+      accent: 'text-cyan-400',
+      bg: 'bg-cyan-400/15',
     },
   ];
 
@@ -66,26 +86,53 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Welcome Banner */}
+      {/* Welcome Banner with Profile Picture & Level Progress */}
       <div
-        className="rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 border shadow-sm"
+        className="rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-5 border shadow-sm"
         style={{
           backgroundColor: 'var(--ds-surface)',
           borderColor: 'var(--ds-border)',
           color: 'var(--ds-text)',
         }}
       >
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider mb-1" style={{ color: 'var(--ds-primary)' }}>
-            DevSphere • Student Growth Ecosystem
-          </p>
-          <h2 className="text-2xl font-bold">
-            Welcome back, {state.profile.name.split(' ')[0]}!
-          </h2>
-          <p className="text-sm mt-1" style={{ color: 'var(--ds-text-muted)' }}>
-            {state.profile.course} • {state.profile.semester} — Keep building your streak and skills.
-          </p>
+        <div className="flex items-center gap-4">
+          <Link
+            to="/profile"
+            className="w-16 h-16 rounded-2xl overflow-hidden flex items-center justify-center text-white text-xl font-bold shrink-0 shadow-md"
+            style={{
+              background: 'linear-gradient(135deg, var(--ds-primary), var(--ds-secondary))',
+            }}
+          >
+            {state.profile.photoURL ? (
+              <img
+                src={state.profile.photoURL}
+                alt={state.profile.name}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              state.profile.avatar
+            )}
+          </Link>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider mb-0.5" style={{ color: 'var(--ds-primary)' }}>
+              DevSphere • Level {levelInfo.level} Student
+            </p>
+            <h2 className="text-2xl font-bold">
+              Welcome back, {state.profile.name.split(' ')[0]}!
+            </h2>
+            <p className="text-sm mt-0.5" style={{ color: 'var(--ds-text-muted)' }}>
+              {state.profile.college ? `${state.profile.college} • ` : ''}
+              {state.profile.course} • {state.profile.semester}
+            </p>
+            <div className="w-full max-w-xs h-1.5 rounded-full mt-2.5 overflow-hidden" style={{ backgroundColor: 'var(--ds-surface-alt)' }}>
+              <div
+                className="h-full rounded-full transition-all duration-300"
+                style={{ width: `${levelInfo.pct}%`, backgroundColor: 'var(--ds-primary)' }}
+              />
+            </div>
+          </div>
         </div>
+
         <div className="flex flex-wrap gap-2.5">
           <Link
             to="/study"
@@ -99,30 +146,42 @@ export default function Dashboard() {
             style={{ backgroundColor: 'var(--ds-secondary)' }}
             className="px-4 py-2 rounded-xl text-white text-sm font-medium transition hover:opacity-90"
           >
-            Solve Challenge
+            Open CodeArena
+          </Link>
+          <Link
+            to="/projects"
+            className="px-4 py-2 rounded-xl border text-sm font-medium transition hover:opacity-80"
+            style={{ borderColor: 'var(--ds-border)', backgroundColor: 'var(--ds-surface-alt)' }}
+          >
+            ProjectHub
           </Link>
         </div>
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-        {stats.map(({ label, value, icon: Icon, accent, bg }) => (
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        {stats.map(({ label, value, sub, icon: Icon, accent, bg }) => (
           <div
             key={label}
-            className="rounded-2xl p-4 flex flex-col justify-between border shadow-sm"
+            className="rounded-2xl p-4 flex flex-col justify-between border shadow-sm transition hover:-translate-y-0.5"
             style={{
               backgroundColor: 'var(--ds-surface)',
               borderColor: 'var(--ds-border)',
               color: 'var(--ds-text)',
             }}
           >
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-medium" style={{ color: 'var(--ds-text-muted)' }}>{label}</span>
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-medium" style={{ color: 'var(--ds-text-muted)' }}>
+                {label}
+              </span>
               <div className={`p-2 rounded-xl ${bg} ${accent}`}>
                 <Icon className="w-4 h-4" />
               </div>
             </div>
             <p className="text-2xl font-bold">{value}</p>
+            <p className="text-[11px] mt-1 truncate" style={{ color: 'var(--ds-text-muted)' }}>
+              {sub}
+            </p>
           </div>
         ))}
       </div>
@@ -139,7 +198,9 @@ export default function Dashboard() {
         >
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-semibold text-sm">Weekly XP Activity</h3>
-            <span className="text-xs" style={{ color: 'var(--ds-text-muted)' }}>Live from your actions</span>
+            <span className="text-xs" style={{ color: 'var(--ds-text-muted)' }}>
+              Live from your actions
+            </span>
           </div>
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -184,10 +245,10 @@ export default function Dashboard() {
                 }}
               >
                 <div className="min-w-0">
-                  <p className="text-xs font-medium truncate">
-                    {act.title}
+                  <p className="text-xs font-medium truncate">{act.title}</p>
+                  <p className="text-[11px] mt-0.5" style={{ color: 'var(--ds-text-muted)' }}>
+                    {act.timestamp}
                   </p>
-                  <p className="text-[11px] mt-0.5" style={{ color: 'var(--ds-text-muted)' }}>{act.timestamp}</p>
                 </div>
                 {act.xp > 0 && (
                   <span className="text-[11px] font-bold text-emerald-500 shrink-0">
@@ -224,7 +285,7 @@ export default function Dashboard() {
             {state.tasks.some((t) => !t.completed) && (
               <Link
                 to="/study"
-                className="block p-3 rounded-xl border transition"
+                className="block p-3 rounded-xl border transition hover:opacity-85"
                 style={{
                   backgroundColor: 'var(--ds-surface-alt)',
                   borderColor: 'var(--ds-border)',
@@ -233,22 +294,22 @@ export default function Dashboard() {
                 <p className="text-xs font-semibold">
                   Complete pending study task: {state.tasks.find((t) => !t.completed).title}
                 </p>
-                <p className="text-[11px] mt-0.5" style={{ color: 'var(--ds-text-muted)' }}>Earn +10 XP in StudySphere</p>
+                <p className="text-[11px] mt-0.5" style={{ color: 'var(--ds-text-muted)' }}>
+                  Earn +10 XP in StudySphere
+                </p>
               </Link>
             )}
             <Link
               to="/codearena"
-              className="block p-3 rounded-xl border transition"
+              className="block p-3 rounded-xl border transition hover:opacity-85"
               style={{
                 backgroundColor: 'var(--ds-surface-alt)',
                 borderColor: 'var(--ds-border)',
               }}
             >
-              <p className="text-xs font-semibold">
-                Practice a new CodeArena challenge
-              </p>
+              <p className="text-xs font-semibold">Practice in CodeArena</p>
               <p className="text-[11px] mt-0.5" style={{ color: 'var(--ds-text-muted)' }}>
-                {derived.solvedCount} solved so far • +20 XP per challenge
+                {derived.solvedCount} challenges solved so far
               </p>
             </Link>
           </div>
@@ -283,7 +344,9 @@ export default function Dashboard() {
                 }}
               >
                 <p className="text-xs font-semibold">{ach.title}</p>
-                <p className="text-[11px] mt-0.5" style={{ color: 'var(--ds-text-muted)' }}>{ach.description}</p>
+                <p className="text-[11px] mt-0.5" style={{ color: 'var(--ds-text-muted)' }}>
+                  {ach.description}
+                </p>
               </div>
             ))}
           </div>
@@ -291,28 +354,31 @@ export default function Dashboard() {
       </div>
 
       {/* Quick-Access Module Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
         {[
-          { to: '/study', title: 'StudySphere', desc: 'Tasks, subjects & notes', icon: BookOpen, color: 'text-violet-500' },
-          { to: '/skillbridge', title: 'SkillBridge', desc: 'Peer skill exchange', icon: Users, color: 'text-blue-500' },
-          { to: '/codearena', title: 'CodeArena', desc: '12-language coding lab', icon: Code2, color: 'text-emerald-500' },
-          { to: '/projects', title: 'ProjectHub', desc: 'Track project milestones', icon: FolderKanban, color: 'text-amber-500' },
+          { to: '/study', title: 'StudySphere', desc: 'Tasks & notes', icon: BookOpen, color: 'text-violet-400' },
+          { to: '/skillbridge', title: 'SkillBridge', desc: 'Peer matching', icon: Users, color: 'text-blue-400' },
+          { to: '/codearena', title: 'CodeArena', desc: 'Coding & judge', icon: Code2, color: 'text-emerald-400' },
+          { to: '/projects', title: 'ProjectHub', desc: 'Kanban & teams', icon: FolderKanban, color: 'text-amber-400' },
+          { to: '/growth', title: 'Growth Engine', desc: 'AI roadmap', icon: Sparkles, color: 'text-cyan-400' },
+          { to: '/achievements', title: 'Achievements', desc: 'Badges & ranks', icon: Trophy, color: 'text-pink-400' },
+          { to: '/profile', title: 'My Profile', desc: 'Portfolio & bio', icon: User, color: 'text-indigo-400' },
         ].map(({ to, title, desc, icon: Icon, color }) => (
           <Link
             key={to}
             to={to}
-            className="rounded-2xl p-4 border shadow-sm transition group"
+            className="rounded-2xl p-4 border shadow-sm transition hover:-translate-y-0.5 group"
             style={{
               backgroundColor: 'var(--ds-surface)',
               borderColor: 'var(--ds-border)',
               color: 'var(--ds-text)',
             }}
           >
-            <Icon className={`w-5 h-5 ${color} mb-2.5`} />
-            <h4 className="font-semibold text-sm group-hover:underline">
-              {title}
-            </h4>
-            <p className="text-xs mt-0.5" style={{ color: 'var(--ds-text-muted)' }}>{desc}</p>
+            <Icon className={`w-5 h-5 ${color} mb-2`} />
+            <h4 className="font-semibold text-xs group-hover:underline">{title}</h4>
+            <p className="text-[11px] mt-0.5" style={{ color: 'var(--ds-text-muted)' }}>
+              {desc}
+            </p>
           </Link>
         ))}
       </div>
