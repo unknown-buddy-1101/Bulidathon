@@ -1,9 +1,12 @@
 import { onRequest } from 'firebase-functions/v2/https';
+import { defineSecret } from 'firebase-functions/params';
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 
 initializeApp();
+
+const geminiApiKey = defineSecret('GEMINI_API_KEY');
 
 const rateMap = new Map();
 function isRateLimited(uid, limitPerMin = 20) {
@@ -18,7 +21,9 @@ function isRateLimited(uid, limitPerMin = 20) {
   return entry.count > limitPerMin;
 }
 
-export const codearenaAi = onRequest({ cors: true }, async (req, res) => {
+export const codearenaAi = onRequest(
+  { cors: true, secrets: [geminiApiKey] },
+  async (req, res) => {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
@@ -41,7 +46,7 @@ export const codearenaAi = onRequest({ cors: true }, async (req, res) => {
     return res.status(429).json({ error: 'Rate limit exceeded. Please wait a minute.' });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = geminiApiKey.value() || process.env.GEMINI_API_KEY;
   if (!apiKey) {
     return res.status(503).json({ error: 'GEMINI_API_KEY is not configured on the server.' });
   }
@@ -75,7 +80,9 @@ export const codearenaAi = onRequest({ cors: true }, async (req, res) => {
   }
 });
 
-export const landingAi = onRequest({ cors: true }, async (req, res) => {
+export const landingAi = onRequest(
+  { cors: true, secrets: [geminiApiKey] },
+  async (req, res) => {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
@@ -88,7 +95,7 @@ export const landingAi = onRequest({ cors: true }, async (req, res) => {
     return res.status(429).json({ error: 'Rate limit exceeded. Please wait a minute.' });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = geminiApiKey.value() || process.env.GEMINI_API_KEY;
   if (!apiKey) {
     return res.status(503).json({
       error: 'GEMINI_API_KEY is not configured on the backend server.',

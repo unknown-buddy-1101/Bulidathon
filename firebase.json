@@ -1,4 +1,10 @@
 {
+  "functions": {
+    "source": "functions"
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  },
   "hosting": {
     "public": "dist",
     "ignore": [
@@ -7,6 +13,14 @@
       "**/node_modules/**"
     ],
     "rewrites": [
+      {
+        "source": "/api/landing-ai",
+        "function": "landingAi"
+      },
+      {
+        "source": "/api/codearena-ai",
+        "function": "codearenaAi"
+      },
       {
         "source": "**",
         "destination": "/index.html"
