@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   BookOpen,
@@ -61,6 +62,16 @@ const FEATURES = [
 
 export default function LandingPage() {
   const { setDemoMode } = useAuth();
+  const [highlightedFeature, setHighlightedFeature] = useState('');
+
+  const scrollToFeature = (title) => {
+    setHighlightedFeature(title);
+    const el = document.getElementById(`feature-${title}`);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    setTimeout(() => setHighlightedFeature(''), 1800);
+  };
 
   return (
     <div
@@ -167,9 +178,11 @@ export default function LandingPage() {
               { icon: Users, title: 'SkillBridge', sub: 'Peer Skill Exchange', color: '#10B981', z: 'translateZ(12px)' },
               { icon: FolderKanban, title: 'ProjectHub', sub: 'Kanban, Teams & Milestones', color: '#F59E0B', z: 'translateZ(28px)' },
             ].map(({ icon: Icon, title, sub, color, z }) => (
-              <div
+              <button
+                type="button"
                 key={title}
-                className="p-5 rounded-2xl border backdrop-blur-md transition-all duration-300 hover:-translate-y-2"
+                onClick={() => scrollToFeature(title)}
+                className="text-left p-5 rounded-2xl border backdrop-blur-md transition-all duration-300 hover:-translate-y-2 cursor-pointer"
                 style={{
                   backgroundColor: 'var(--ds-surface)',
                   borderColor: 'var(--ds-border)',
@@ -187,7 +200,7 @@ export default function LandingPage() {
                 <p className="text-xs mt-1" style={{ color: 'var(--ds-text-muted)' }}>
                   {sub}
                 </p>
-              </div>
+              </button>
             ))}
           </div>
         </div>
@@ -210,10 +223,16 @@ export default function LandingPage() {
           {FEATURES.map(({ icon: Icon, title, desc, benefit }) => (
             <div
               key={title}
-              className="p-6 rounded-2xl border shadow-sm flex flex-col justify-between"
+              id={`feature-${title}`}
+              className="p-6 rounded-2xl border shadow-sm flex flex-col justify-between transition-all duration-300"
               style={{
                 backgroundColor: 'var(--ds-surface)',
-                borderColor: 'var(--ds-border)',
+                borderColor:
+                  highlightedFeature === title ? 'var(--ds-primary)' : 'var(--ds-border)',
+                boxShadow:
+                  highlightedFeature === title
+                    ? '0 0 0 2px var(--ds-primary)'
+                    : undefined,
               }}
             >
               <div>
