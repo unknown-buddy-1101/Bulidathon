@@ -143,29 +143,43 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {/* Lightweight CSS 3D Ecosystem Visual */}
-        <div className="lg:col-span-5 flex items-center justify-center" style={{ perspective: '1000px' }}>
+        {/* Modern 3D Layered Ecosystem Visual */}
+        <div
+          className="lg:col-span-5 relative flex items-center justify-center py-6"
+          style={{ perspective: '1200px' }}
+        >
           <div
-            className="grid grid-cols-2 gap-4 w-full max-w-md transition-transform duration-500 hover:rotate-0"
-            style={{ transform: 'rotateY(-8deg) rotateX(6deg)' }}
+            className="absolute w-72 h-72 rounded-full blur-3xl opacity-25 pointer-events-none"
+            style={{
+              background: 'radial-gradient(circle, var(--ds-primary), var(--ds-secondary))',
+            }}
+          />
+          <div
+            className="relative grid grid-cols-2 gap-4 w-full max-w-md transition-all duration-500 hover:[transform:rotateY(0deg)_rotateX(0deg)]"
+            style={{
+              transform: 'rotateY(-14deg) rotateX(8deg)',
+              transformStyle: 'preserve-3d',
+            }}
           >
             {[
-              { icon: Code2, title: 'CodeArena', sub: '420+ Problems • 12 Languages', color: '#6D5CE8' },
-              { icon: BookOpen, title: 'StudySphere', sub: 'Tasks, Notes & Groups', color: '#3B82F6' },
-              { icon: Users, title: 'SkillBridge', sub: 'Peer Skill Exchange', color: '#10B981' },
-              { icon: FolderKanban, title: 'ProjectHub', sub: 'Milestones & XP', color: '#F59E0B' },
-            ].map(({ icon: Icon, title, sub, color }) => (
+              { icon: Code2, title: 'CodeArena', sub: 'IDE, Judge0 & Learning Paths', color: '#6D5CE8', z: 'translateZ(24px)' },
+              { icon: BookOpen, title: 'StudySphere', sub: 'Tasks, Notes & Groups', color: '#3B82F6', z: 'translateZ(10px)' },
+              { icon: Users, title: 'SkillBridge', sub: 'Peer Skill Exchange', color: '#10B981', z: 'translateZ(12px)' },
+              { icon: FolderKanban, title: 'ProjectHub', sub: 'Kanban, Teams & Milestones', color: '#F59E0B', z: 'translateZ(28px)' },
+            ].map(({ icon: Icon, title, sub, color, z }) => (
               <div
                 key={title}
-                className="p-5 rounded-2xl border shadow-xl transition-transform duration-300 hover:-translate-y-1.5"
+                className="p-5 rounded-2xl border backdrop-blur-md transition-all duration-300 hover:-translate-y-2"
                 style={{
                   backgroundColor: 'var(--ds-surface)',
                   borderColor: 'var(--ds-border)',
+                  transform: z,
+                  boxShadow: '0 20px 35px -10px rgba(0, 0, 0, 0.45)',
                 }}
               >
                 <div
-                  className="w-10 h-10 rounded-xl flex items-center justify-center text-white mb-3"
-                  style={{ backgroundColor: color }}
+                  className="w-11 h-11 rounded-xl flex items-center justify-center text-white mb-3 shadow-lg"
+                  style={{ background: `linear-gradient(135deg, ${color}, var(--ds-secondary))` }}
                 >
                   <Icon className="w-5 h-5" />
                 </div>

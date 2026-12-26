@@ -13,7 +13,7 @@ import {
 } from '../data/seedData';
 import { applyTheme } from '../data/themes';
 
-const STORAGE_KEY = 'devsphere_state_v1';
+const STORAGE_KEY = 'devsphere_state_v2';
 
 const AppContext = createContext(null);
 

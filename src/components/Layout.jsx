@@ -56,10 +56,29 @@ export default function Layout() {
   if (loading) {
     return (
       <div
-        className="min-h-screen flex items-center justify-center"
+        className="min-h-screen flex flex-col items-center justify-center gap-6 relative overflow-hidden"
         style={{ backgroundColor: 'var(--ds-bg)', color: 'var(--ds-text)' }}
       >
-        <p className="text-sm opacity-75">Checking authentication...</p>
+        <div
+          className="absolute w-72 h-72 rounded-full blur-3xl opacity-20 pointer-events-none"
+          style={{ background: 'radial-gradient(circle, var(--ds-primary), var(--ds-secondary))' }}
+        />
+        <div style={{ perspective: '800px' }}>
+          <div
+            className="w-16 h-16 rounded-2xl flex items-center justify-center text-white font-extrabold text-xl shadow-2xl animate-pulse"
+            style={{
+              background: 'linear-gradient(135deg, var(--ds-primary), var(--ds-secondary))',
+              transform: 'rotateX(18deg) rotateY(-22deg)',
+              boxShadow: '0 20px 40px rgba(109, 92, 232, 0.35)',
+            }}
+          >
+            DS
+          </div>
+        </div>
+        <div className="text-center space-y-1 z-10">
+          <p className="text-sm font-semibold tracking-wide">DevSphere</p>
+          <p className="text-xs opacity-70">Initializing your workspace...</p>
+        </div>
       </div>
     );
   }
