@@ -1,152 +1,23 @@
 export const INITIAL_PROFILE = {
-  name: 'Aarav Sharma',
-  avatar: 'AS',
-  course: 'B.Tech Computer Science',
-  semester: '5th Semester',
-  university: 'DevSphere Institute of Technology',
-  email: 'aarav.sharma@devsphere.edu',
-  bio: 'Full-stack enthusiast learning algorithms, React, and system design. Always open to peer skill exchanges.',
-  skills: ['Python', 'JavaScript', 'React', 'HTML/CSS'],
-  skillsWanted: ['Web Development', 'Data Structures', 'C Programming', 'System Design'],
-  interests: ['Web Apps', 'Competitive Coding', 'AI & ML', 'Open Source'],
+  name: 'Student',
+  avatar: 'DS',
+  course: '',
+  semester: '',
+  university: '',
+  email: '',
+  bio: '',
+  skills: [],
+  skillsWanted: [],
+  interests: [],
 };
 
-export const INITIAL_SUBJECTS = [
-  { id: 'sub-1', name: 'Data Structures & Algorithms', code: 'CS301', color: '#6D5CE8' },
-  { id: 'sub-2', name: 'Operating Systems', code: 'CS302', color: '#3B82F6' },
-  { id: 'sub-3', name: 'Database Management', code: 'CS303', color: '#34D399' },
-  { id: 'sub-4', name: 'Computer Networks', code: 'CS304', color: '#F59E0B' },
-];
+export const INITIAL_SUBJECTS = [];
 
-const today = new Date();
-const fmt = (offsetDays) => {
-  const d = new Date(today);
-  d.setDate(d.getDate() + offsetDays);
-  return d.toISOString().split('T')[0];
-};
+export const INITIAL_TASKS = [];
 
-export const INITIAL_TASKS = [
-  {
-    id: 'task-1',
-    title: 'Implement Binary Search Tree traversal',
-    subjectId: 'sub-1',
-    deadline: fmt(1),
-    priority: 'High',
-    completed: false,
-    xpAwarded: false,
-    completedAt: null,
-  },
-  {
-    id: 'task-2',
-    title: 'Revise Process Scheduling algorithms',
-    subjectId: 'sub-2',
-    deadline: fmt(-1),
-    priority: 'High',
-    completed: false,
-    xpAwarded: false,
-    completedAt: null,
-  },
-  {
-    id: 'task-3',
-    title: 'Practice SQL Joins and Normalization',
-    subjectId: 'sub-3',
-    deadline: fmt(3),
-    priority: 'Medium',
-    completed: true,
-    xpAwarded: true,
-    completedAt: fmt(-1),
-  },
-  {
-    id: 'task-4',
-    title: 'Read TCP/IP congestion control notes',
-    subjectId: 'sub-4',
-    deadline: fmt(4),
-    priority: 'Low',
-    completed: false,
-    xpAwarded: false,
-    completedAt: null,
-  },
-];
+export const INITIAL_NOTES = [];
 
-export const INITIAL_NOTES = [
-  {
-    id: 'note-1',
-    title: 'BFS vs DFS Quick Summary',
-    subjectId: 'sub-1',
-    content: 'BFS uses a Queue (FIFO) and finds shortest path in unweighted graphs. DFS uses a Stack/Recursion and is great for cycle detection and topological sort.',
-    updatedAt: fmt(-1),
-  },
-  {
-    id: 'note-2',
-    title: 'ACID Properties in DBMS',
-    subjectId: 'sub-3',
-    content: 'Atomicity (all or nothing), Consistency (valid state transitions), Isolation (concurrent txns), Durability (persisted after commit).',
-    updatedAt: fmt(-2),
-  },
-];
-
-export const INITIAL_DEMO_STUDENTS = [
-  {
-    id: 'stu-1',
-    name: 'Priya Nair',
-    avatar: 'PN',
-    course: 'B.Tech Information Technology',
-    semester: '5th Semester',
-    skillsOffered: ['Web Development', 'React', 'Node.js'],
-    skillsWanted: ['Python', 'Data Structures'],
-    bio: 'Building full-stack MERN apps. Looking for a DSA & Python study partner.',
-    status: 'none',
-    isDemo: true,
-  },
-  {
-    id: 'stu-2',
-    name: 'Rohan Verma',
-    avatar: 'RV',
-    course: 'B.Tech Computer Science',
-    semester: '6th Semester',
-    skillsOffered: ['C Programming', 'System Design', 'Linux'],
-    skillsWanted: ['JavaScript', 'React'],
-    bio: 'Systems programming and OS enthusiast. Want to learn modern frontend.',
-    status: 'pending_received',
-    isDemo: true,
-  },
-  {
-    id: 'stu-3',
-    name: 'Ananya Gupta',
-    avatar: 'AG',
-    course: 'B.Sc Data Science',
-    semester: '4th Semester',
-    skillsOffered: ['Data Structures', 'SQL', 'Machine Learning'],
-    skillsWanted: ['HTML/CSS', 'Web Development'],
-    bio: 'Love data analytics and competitive coding. Happy to help with DSA!',
-    status: 'connected',
-    isDemo: true,
-  },
-  {
-    id: 'stu-4',
-    name: 'Kabir Mehta',
-    avatar: 'KM',
-    course: 'B.Tech Electronics & CS',
-    semester: '5th Semester',
-    skillsOffered: ['C++', 'Embedded Systems', 'C Programming'],
-    skillsWanted: ['Python', 'Open Source'],
-    bio: 'Working on IoT + edge AI. Looking to collaborate on Python tooling.',
-    status: 'none',
-    isDemo: true,
-  },
-  {
-    id: 'stu-5',
-    name: 'Sneha Reddy',
-    avatar: 'SR',
-    course: 'B.Tech Computer Science',
-    semester: '7th Semester',
-    skillsOffered: ['System Design', 'Cloud', 'Docker'],
-    skillsWanted: ['React', 'UI/UX'],
-    bio: 'Backend & DevOps intern. Can mentor on architecture and APIs.',
-    status: 'none',
-    isDemo: true,
-  },
-];
+export const INITIAL_DEMO_STUDENTS = [];
 
 export const CODING_CHALLENGES = [
   {
@@ -259,58 +130,21 @@ export const CODING_CHALLENGES = [
   },
 ];
 
-export const INITIAL_PROJECTS = [
-  {
-    id: 'proj-1',
-    title: 'Smart Campus Navigator',
-    description: 'Interactive campus map with shortest-path routing between lecture halls and labs.',
-    category: 'Web Development',
-    status: 'In Progress',
-    teamMembers: [
-      { name: 'Aarav Sharma', role: 'Frontend Lead', avatar: 'AS' },
-      { name: 'Ananya Gupta', role: 'Algorithms', avatar: 'AG' },
-    ],
-    tasks: [
-      { id: 'pt-1', title: 'Design campus graph data model', completed: true, xpAwarded: true },
-      { id: 'pt-2', title: 'Build interactive SVG map UI', completed: false, xpAwarded: false },
-      { id: 'pt-3', title: 'Integrate Dijkstra shortest path', completed: false, xpAwarded: false },
-    ],
-  },
-];
+export const INITIAL_PROJECTS = [];
 
 export const INITIAL_WEEKLY_ACTIVITY = [
-  { day: 'Mon', xp: 20, tasks: 2 },
-  { day: 'Tue', xp: 10, tasks: 1 },
-  { day: 'Wed', xp: 30, tasks: 2 },
+  { day: 'Mon', xp: 0, tasks: 0 },
+  { day: 'Tue', xp: 0, tasks: 0 },
+  { day: 'Wed', xp: 0, tasks: 0 },
   { day: 'Thu', xp: 0, tasks: 0 },
-  { day: 'Fri', xp: 20, tasks: 1 },
-  { day: 'Sat', xp: 10, tasks: 1 },
+  { day: 'Fri', xp: 0, tasks: 0 },
+  { day: 'Sat', xp: 0, tasks: 0 },
   { day: 'Sun', xp: 0, tasks: 0 },
 ];
 
-export const INITIAL_ACTIVITY_LOG = [
-  {
-    id: 'act-1',
-    type: 'study',
-    title: 'Completed "Practice SQL Joins and Normalization"',
-    xp: 10,
-    timestamp: fmt(-1),
-  },
-  {
-    id: 'act-2',
-    type: 'project',
-    title: 'Completed milestone "Design campus graph data model"',
-    xp: 50,
-    timestamp: fmt(-2),
-  },
-];
+export const INITIAL_ACTIVITY_LOG = [];
 
-export const LEADERBOARD_DEMO = [
-  { id: 'lb-1', name: 'Ananya Gupta', avatar: 'AG', xp: 240, streak: 7, isDemo: true },
-  { id: 'lb-2', name: 'Sneha Reddy', avatar: 'SR', xp: 195, streak: 5, isDemo: true },
-  { id: 'lb-3', name: 'Priya Nair', avatar: 'PN', xp: 150, streak: 4, isDemo: true },
-  { id: 'lb-4', name: 'Rohan Verma', avatar: 'RV', xp: 110, streak: 3, isDemo: true },
-];
+export const LEADERBOARD_DEMO = [];
 
 export const INITIAL_SETTINGS = {
   theme: 'midnight-violet',

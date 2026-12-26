@@ -235,28 +235,39 @@ export default function Dashboard() {
             Recent Activity
           </h3>
           <div className="space-y-3 flex-1 overflow-y-auto max-h-60">
-            {state.activityLog.slice(0, 6).map((act) => (
-              <div
-                key={act.id}
-                className="p-3 rounded-xl border flex items-start justify-between gap-2"
-                style={{
-                  backgroundColor: 'var(--ds-surface-alt)',
-                  borderColor: 'var(--ds-border)',
-                }}
-              >
-                <div className="min-w-0">
-                  <p className="text-xs font-medium truncate">{act.title}</p>
-                  <p className="text-[11px] mt-0.5" style={{ color: 'var(--ds-text-muted)' }}>
-                    {act.timestamp}
-                  </p>
-                </div>
-                {act.xp > 0 && (
-                  <span className="text-[11px] font-bold text-emerald-500 shrink-0">
-                    +{act.xp} XP
-                  </span>
-                )}
+            {state.activityLog.length === 0 ? (
+              <div className="py-10 text-center space-y-2">
+                <p className="text-xs font-medium" style={{ color: 'var(--ds-text-muted)' }}>
+                  No activity yet.
+                </p>
+                <p className="text-[11px]" style={{ color: 'var(--ds-text-muted)' }}>
+                  Complete a study task, coding challenge, or project milestone to start earning XP.
+                </p>
               </div>
-            ))}
+            ) : (
+              state.activityLog.slice(0, 6).map((act) => (
+                <div
+                  key={act.id}
+                  className="p-3 rounded-xl border flex items-start justify-between gap-2"
+                  style={{
+                    backgroundColor: 'var(--ds-surface-alt)',
+                    borderColor: 'var(--ds-border)',
+                  }}
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium truncate">{act.title}</p>
+                    <p className="text-[11px] mt-0.5" style={{ color: 'var(--ds-text-muted)' }}>
+                      {act.timestamp}
+                    </p>
+                  </div>
+                  {act.xp > 0 && (
+                    <span className="text-[11px] font-bold text-emerald-500 shrink-0">
+                      +{act.xp} XP
+                    </span>
+                  )}
+                </div>
+              ))
+            )}
           </div>
         </div>
       </div>

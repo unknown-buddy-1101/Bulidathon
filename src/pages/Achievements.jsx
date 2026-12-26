@@ -9,7 +9,6 @@ import {
   Award,
   Sparkles,
 } from 'lucide-react';
-import { LEADERBOARD_DEMO } from '../data/seedData';
 import { useApp } from '../context/AppContext';
 
 const CATEGORIES = ['All', 'Study', 'Coding', 'Projects', 'Collaboration', 'XP'];
@@ -74,12 +73,21 @@ export default function Achievements() {
       xp: state.xp,
       streak: state.streak,
     };
-    const list = [me, ...LEADERBOARD_DEMO];
+    const peers = (state.students || [])
+      .filter((s) => s.status === 'connected')
+      .map((s) => ({
+        id: s.id,
+        name: s.name,
+        avatar: s.avatar || s.name.slice(0, 2).toUpperCase(),
+        xp: s.xp || 0,
+        streak: s.streak || 0,
+      }));
+    const list = [me, ...peers];
     if (lbTab === 'monthly') {
       return [...list].sort((a, b) => b.xp + b.streak * 10 - (a.xp + a.streak * 10));
     }
     return [...list].sort((a, b) => b.xp - a.xp);
-  }, [state.profile, state.xp, state.streak, lbTab]);
+  }, [state.profile, state.xp, state.streak, state.students, lbTab]);
 
   const unlockedCount = enrichedBadges.filter((a) => a.unlocked).length;
 
@@ -310,26 +318,32 @@ export default function Achievements() {
             XP &amp; Activity History
           </h3>
           <div className="space-y-2 max-h-80 overflow-y-auto">
-            {state.activityLog.map((act) => (
-              <div
-                key={act.id}
-                className="p-3 rounded-xl border flex items-center justify-between text-xs"
-                style={{
-                  backgroundColor: 'var(--ds-surface-alt)',
-                  borderColor: 'var(--ds-border)',
-                }}
-              >
-                <div>
-                  <p className="font-medium">{act.title}</p>
-                  <p className="text-[11px]" style={{ color: 'var(--ds-text-muted)' }}>
-                    {act.timestamp}
-                  </p>
+            {state.activityLog.length === 0 ? (
+              <p className="text-xs py-8 text-center" style={{ color: 'var(--ds-text-muted)' }}>
+                No XP history yet. Complete tasks, challenges, or project milestones to earn XP.
+              </p>
+            ) : (
+              state.activityLog.map((act) => (
+                <div
+                  key={act.id}
+                  className="p-3 rounded-xl border flex items-center justify-between text-xs"
+                  style={{
+                    backgroundColor: 'var(--ds-surface-alt)',
+                    borderColor: 'var(--ds-border)',
+                  }}
+                >
+                  <div>
+                    <p className="font-medium">{act.title}</p>
+                    <p className="text-[11px]" style={{ color: 'var(--ds-text-muted)' }}>
+                      {act.timestamp}
+                    </p>
+                  </div>
+                  {act.xp > 0 && (
+                    <span className="font-bold text-emerald-400">+{act.xp} XP</span>
+                  )}
                 </div>
-                {act.xp > 0 && (
-                  <span className="font-bold text-emerald-400">+{act.xp} XP</span>
-                )}
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
       </div>
