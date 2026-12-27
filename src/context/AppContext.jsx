@@ -1,4 +1,7 @@
 import { createContext, useContext, useState, useEffect, useMemo } from 'react';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '../firebase';
+import { useAuth } from './AuthContext';
 import {
   INITIAL_PROFILE,
   INITIAL_SUBJECTS,
@@ -13,21 +16,39 @@ import {
 } from '../data/seedData';
 import { applyTheme } from '../data/themes';
 
-const STORAGE_KEY = 'devsphere_state_v2';
+const THEME_STORAGE_KEY = 'devsphere_theme_v1';
+
+function getStorageKey(uid) {
+  return `devsphere_state_v2_${uid || 'guest'}`;
+}
+
+function getGlobalTheme() {
+  try {
+    return localStorage.getItem(THEME_STORAGE_KEY) || INITIAL_SETTINGS.theme;
+  } catch {
+    return INITIAL_SETTINGS.theme;
+  }
+}
 
 const AppContext = createContext(null);
 
-function loadInitialState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      return JSON.parse(raw);
-    }
-  } catch (e) {
-    console.error('Failed to load state from localStorage:', e);
-  }
+function createFreshState(user) {
+  const displayName = user?.displayName || user?.email?.split('@')[0] || INITIAL_PROFILE.name;
+  const initials = displayName
+    .split(' ')
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase() || 'DS';
+
   return {
-    profile: INITIAL_PROFILE,
+    profile: {
+      ...INITIAL_PROFILE,
+      name: displayName,
+      avatar: initials,
+      email: user?.email || '',
+      photoURL: user?.photoURL || '',
+    },
     subjects: INITIAL_SUBJECTS,
     tasks: INITIAL_TASKS,
     notes: INITIAL_NOTES,
@@ -39,20 +60,79 @@ function loadInitialState() {
     streak: 0,
     weeklyActivity: INITIAL_WEEKLY_ACTIVITY,
     activityLog: INITIAL_ACTIVITY_LOG,
-    settings: INITIAL_SETTINGS,
+    settings: {
+      ...INITIAL_SETTINGS,
+      theme: getGlobalTheme(),
+    },
   };
 }
 
+function loadUserState(user) {
+  const key = getStorageKey(user?.uid);
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        ...parsed,
+        settings: {
+          ...INITIAL_SETTINGS,
+          ...(parsed.settings || {}),
+          theme: getGlobalTheme(),
+        },
+      };
+    }
+  } catch (e) {
+    console.error('Failed to load state from localStorage:', e);
+  }
+  return createFreshState(user);
+}
+
 export function AppProvider({ children }) {
-  const [state, setState] = useState(loadInitialState);
+  const { user } = useAuth();
+  const uid = user?.uid || null;
+  const [state, setState] = useState(() => loadUserState(user));
+
+  // Immediately switch/reset in-memory state when authenticated UID changes
+  useEffect(() => {
+    let active = true;
+    const nextState = loadUserState(user);
+    setState(nextState);
+
+    if (uid) {
+      getDoc(doc(db, 'users', uid))
+        .then((snap) => {
+          if (!active || !snap.exists()) return;
+          const data = snap.data();
+          const ext = data?.extendedProfile || {};
+          setState((prev) => ({
+            ...prev,
+            profile: {
+              ...prev.profile,
+              ...ext,
+              name: ext.name || data?.name || prev.profile.name,
+              email: ext.email || data?.email || user?.email || prev.profile.email,
+            },
+          }));
+        })
+        .catch(() => {});
+    }
+
+    return () => {
+      active = false;
+    };
+  }, [uid, user]);
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(getStorageKey(uid), JSON.stringify(state));
+      if (state.settings?.theme) {
+        localStorage.setItem(THEME_STORAGE_KEY, state.settings.theme);
+      }
     } catch (e) {
       console.error('Failed to save state to localStorage:', e);
     }
-  }, [state]);
+  }, [state, uid]);
 
   useEffect(() => {
     applyTheme(state.settings?.theme || 'midnight-violet');
@@ -439,22 +519,8 @@ export function AppProvider({ children }) {
   };
 
   const resetDemoData = () => {
-    localStorage.removeItem(STORAGE_KEY);
-    setState({
-      profile: INITIAL_PROFILE,
-      subjects: INITIAL_SUBJECTS,
-      tasks: INITIAL_TASKS,
-      notes: INITIAL_NOTES,
-      students: INITIAL_DEMO_STUDENTS,
-      solvedChallenges: [],
-      submissions: [],
-      projects: INITIAL_PROJECTS,
-      xp: 0,
-      streak: 0,
-      weeklyActivity: INITIAL_WEEKLY_ACTIVITY,
-      activityLog: INITIAL_ACTIVITY_LOG,
-      settings: INITIAL_SETTINGS,
-    });
+    localStorage.removeItem(getStorageKey(uid));
+    setState(createFreshState(user));
   };
 
   const toggleDemoSession = (active) => {

@@ -107,6 +107,7 @@ export function AuthProvider({ children }) {
   const signInWithGoogle = async () => {
     try {
       const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
       const cred = await signInWithPopup(auth, provider);
       const userRef = doc(db, 'users', cred.user.uid);
       const snap = await getDoc(userRef);
