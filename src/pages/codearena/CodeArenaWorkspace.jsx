@@ -359,6 +359,7 @@ export default function CodeArenaWorkspace() {
       const res = await executeWithJudge0({
         sourceCode: activeFile?.content || '',
         languageId: activeLang.id,
+        languageKey: activeLang.key,
         stdin: customInput,
         signal: controller.signal,
       });
@@ -422,6 +423,7 @@ export default function CodeArenaWorkspace() {
         const res = await executeWithJudge0({
           sourceCode: activeFile?.content || '',
           languageId: activeLang.id,
+          languageKey: activeLang.key,
           stdin: tc.input,
           signal: controller.signal,
         });

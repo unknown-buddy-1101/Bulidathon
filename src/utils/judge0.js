@@ -46,8 +46,10 @@ export async function fetchJudge0Languages() {
   return cachedLanguages;
 }
 
-async function executeWithWandbox({ sourceCode, languageId, stdin = '', signal }) {
-  const lang = SUPPORTED_LANGUAGES.find((l) => l.id === languageId);
+async function executeWithWandbox({ sourceCode, languageId, languageKey, stdin = '', signal }) {
+  const lang = SUPPORTED_LANGUAGES.find(
+    (l) => (languageKey && l.key === languageKey) || l.id === languageId
+  );
   const compiler = lang?.wandbox;
   if (!compiler) {
     throw new Error('Fallback sandbox does not support this language.');
@@ -89,7 +91,7 @@ async function executeWithWandbox({ sourceCode, languageId, stdin = '', signal }
   };
 }
 
-export async function executeWithJudge0({ sourceCode, languageId, stdin = '', signal }) {
+export async function executeWithJudge0({ sourceCode, languageId, languageKey, stdin = '', signal }) {
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 5000);
@@ -142,7 +144,7 @@ export async function executeWithJudge0({ sourceCode, languageId, stdin = '', si
   } catch (err) {
     if (signal?.aborted) throw err;
     // Automatic fallback to Wandbox isolated sandbox if Judge0 CE is unreachable/rate-limited
-    return executeWithWandbox({ sourceCode, languageId, stdin, signal });
+    return executeWithWandbox({ sourceCode, languageId, languageKey, stdin, signal });
   }
 }
 
