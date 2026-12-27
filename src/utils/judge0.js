@@ -2,10 +2,10 @@ const JUDGE0_BASE = import.meta.env.VITE_JUDGE0_URL || 'https://ce.judge0.com';
 const JUDGE0_KEY = import.meta.env.VITE_JUDGE0_API_KEY || '';
 
 export const SUPPORTED_LANGUAGES = [
-  { key: 'Python', id: 71, wandbox: 'cpython-3.12.7', match: 'Python (3', monaco: 'python', starter: 'n = input().strip()\nprint(n)' },
-  { key: 'C', id: 50, wandbox: 'gcc-head-c', match: 'C (GCC', monaco: 'c', starter: '#include <stdio.h>\n\nint main() {\n    // Write your code here\n    return 0;\n}' },
-  { key: 'C++', id: 54, wandbox: 'gcc-head', match: 'C++ (GCC', monaco: 'cpp', starter: '#include <iostream>\nusing namespace std;\n\nint main() {\n    // Write your code here\n    return 0;\n}' },
-  { key: 'Java', id: 62, wandbox: 'openjdk-head', match: 'Java (OpenJDK', monaco: 'java', starter: 'import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n    }\n}' },
+  { key: 'Python', id: 71, wandbox: 'cpython-3.15.2', match: 'Python (3', monaco: 'python', starter: 'n = input().strip()\nprint(n)' },
+  { key: 'C', id: 50, wandbox: 'gcc-13.2.0-c', match: 'C (GCC', monaco: 'c', starter: '#include <stdio.h>\n\nint main() {\n    // Write your code here\n    return 0;\n}' },
+  { key: 'C++', id: 54, wandbox: 'gcc-13.2.0', match: 'C++ (GCC', monaco: 'cpp', starter: '#include <iostream>\nusing namespace std;\n\nint main() {\n    // Write your code here\n    return 0;\n}' },
+  { key: 'Java', id: 62, wandbox: 'openjdk-jdk-22+36', match: 'Java (OpenJDK', monaco: 'java', starter: 'import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n    }\n}' },
   { key: 'JavaScript', id: 63, wandbox: 'nodejs-20.17.0', match: 'JavaScript (Node.js', monaco: 'javascript', starter: 'const fs = require("fs");\nconst input = fs.readFileSync(0, "utf8").trim();\nconsole.log(input);' },
   { key: 'C#', id: 51, match: 'C# (Mono', monaco: 'csharp', starter: 'using System;\n\npublic class Program {\n    public static void Main() {\n        // Write your code here\n    }\n}' },
   { key: 'PHP', id: 68, match: 'PHP (', monaco: 'php', starter: '<?php\n$input = trim(fgets(STDIN));\necho $input;\n' },
@@ -91,12 +91,19 @@ async function executeWithWandbox({ sourceCode, languageId, stdin = '', signal }
 
 export async function executeWithJudge0({ sourceCode, languageId, stdin = '', signal }) {
   try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
+    if (signal) {
+      if (signal.aborted) controller.abort();
+      else signal.addEventListener('abort', () => controller.abort(), { once: true });
+    }
+
     const submitRes = await fetch(
       `${JUDGE0_BASE}/submissions?base64_encoded=false&wait=false`,
       {
         method: 'POST',
         headers: getHeaders(),
-        signal,
+        signal: controller.signal,
         body: JSON.stringify({
           source_code: sourceCode,
           language_id: languageId,
@@ -104,6 +111,7 @@ export async function executeWithJudge0({ sourceCode, languageId, stdin = '', si
         }),
       }
     );
+    clearTimeout(timeoutId);
 
     if (!submitRes.ok) {
       throw new Error(`Judge0 HTTP ${submitRes.status}`);
@@ -132,7 +140,7 @@ export async function executeWithJudge0({ sourceCode, languageId, stdin = '', si
 
     throw new Error('Execution timed out while polling Judge0.');
   } catch (err) {
-    if (err.name === 'AbortError') throw err;
+    if (signal?.aborted) throw err;
     // Automatic fallback to Wandbox isolated sandbox if Judge0 CE is unreachable/rate-limited
     return executeWithWandbox({ sourceCode, languageId, stdin, signal });
   }
